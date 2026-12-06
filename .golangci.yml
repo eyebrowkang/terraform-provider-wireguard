@@ -1,42 +1,33 @@
 version: "2"
+
 linters:
-  default: none
+  default: standard
   enable:
+    - bodyclose
     - copyloopvar
-    - durationcheck
-    - errcheck
-    - forcetypeassert
-    - godot
-    - ineffassign
-    - makezero
+    - errorlint
+    - gocritic
+    - gosec
     - misspell
-    - nilerr
-    - predeclared
-    - staticcheck
+    - nolintlint
     - unconvert
-    - unparam
-    - unused
-    - usetesting
+    - usestdlibvars
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
   exclusions:
-    generated: lax
-    presets:
-      - comments
-      - common-false-positives
-      - legacy
-      - std-error-handling
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
-issues:
-  max-issues-per-linter: 0
-  max-same-issues: 0
+    rules:
+      # Test code: helpers read the examples and run wg.
+      - path: (_test\.go|internal/acctest/)
+        linters:
+          - gosec
+
 formatters:
   enable:
     - gofmt
-  exclusions:
-    generated: lax
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/eyebrowkang/terraform-provider-wireguard

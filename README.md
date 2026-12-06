@@ -31,7 +31,9 @@ resource "wireguard_preshared_key" "psk" {}
 
 ## Development
 
-- Build: `go install`
-- Test: `make test`
-- Generate docs: `make generate`
+- `make build`, `make test`: build, and run the unit tests.
+- `make testacc`: the acceptance tests, with the Terraform on the `PATH`.
+- `make lint`: golangci-lint.
+- `make docs`: regenerate `docs/` from the schema and `examples/`.
 
+Releases are built by GoReleaser from a `vX.Y.Z` tag ([CHANGELOG.md](CHANGELOG.md)).
