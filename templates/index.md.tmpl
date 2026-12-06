@@ -1,0 +1,42 @@
+---
+page_title: "Provider: WireGuard"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# WireGuard Provider
+
+{{ .Description | trimspace }} It supports Terraform 1.8 or later.
+
+The [design document](https://github.com/eyebrowkang/terraform-provider-wireguard/blob/main/docs/design.md)
+describes how its resources and function behave and what it leaves out.
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+## Keys in the State
+
+A key is generated once, when its resource is created, and kept in the state. The private and
+preshared keys are sensitive, so plans and outputs hide them, but the state holds them in
+plain text: store it encrypted.
+
+## Rotating Keys
+
+Replacing a resource generates a new key: change its `keepers`, use
+`lifecycle { replace_triggered_by = [...] }` or `terraform apply -replace`. Only a change from
+one map of keepers to another rotates the key: adding `keepers` to a resource that has none,
+or removing them, keeps it.
+
+## Existing Keys
+
+Bring existing keys under Terraform with `terraform import`; the import ID is the key itself.
+Terraform shows it in its output, so read it from a file rather than writing it in the
+command, such as `terraform import wireguard_private_key.server "$(cat server.key)"`.
+
+## Upgrading from 0.1.0
+
+0.2.0 migrates the state and keeps every key. `rotation` is gone: write `rotation = "x"` as
+`keepers = { rotation = "x" }`, merged with the other keepers, and the plan has no changes.
+
+{{ .SchemaMarkdown | trimspace }}
