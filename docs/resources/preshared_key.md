@@ -3,19 +3,21 @@
 page_title: "wireguard_preshared_key Resource - wireguard"
 subcategory: ""
 description: |-
-  Generates a WireGuard preshared key (PSK).
+  A WireGuard preshared key, as wg genpsk makes it. The key is generated when the resource is created and kept in the state, which has to be stored encrypted. Replacing the resource generates a new key: change keepers, use lifecycle.replace_triggered_by or terraform apply -replace.
 ---
 
 # wireguard_preshared_key (Resource)
 
-Generates a WireGuard preshared key (PSK).
+A WireGuard preshared key, as `wg genpsk` makes it. The key is generated when the resource is created and kept in the state, which has to be stored encrypted. Replacing the resource generates a new key: change `keepers`, use `lifecycle.replace_triggered_by` or `terraform apply -replace`.
 
 ## Example Usage
 
 ```terraform
-resource "wireguard_preshared_key" "example" {
+# The preshared key of a pair of peers, which both peers' configurations use.
+resource "wireguard_preshared_key" "laptop" {
+  # Change the value to generate a new key.
   keepers = {
-    purpose = "peer-psk"
+    rotation = "2026-12"
   }
 }
 ```
@@ -25,10 +27,20 @@ resource "wireguard_preshared_key" "example" {
 
 ### Optional
 
-- `keepers` (Map of String) Arbitrary map of values that, when changed, will force replacement (key regeneration).
-- `rotation` (String) Arbitrary string that, when changed, will force replacement (key rotation).
+- `keepers` (Map of String) Arbitrary strings, such as `{ rotation = "2026-12" }`: changing them generates a new preshared key. Only a change from one map to another replaces the key. Setting keepers where there were none, or removing them, is an update in place, so that keepers can be added to an imported key without rotating it. It can't be empty; leave it unset for none.
 
 ### Read-Only
 
-- `id` (String) Unique identifier for this key in Terraform state.
-- `preshared_key` (String, Sensitive) WireGuard preshared key (PSK), Base64-encoded.
+- `preshared_key` (String, Sensitive) The preshared key, in Base64.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# The import ID is the preshared key. Read it from a file rather than writing it in the
+# command: Terraform shows the import ID in its output.
+terraform import wireguard_preshared_key.laptop "$(cat laptop.psk)"
+```

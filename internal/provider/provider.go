@@ -1,3 +1,4 @@
+// Package provider is the Terraform provider for WireGuard keys.
 package provider
 
 import (
@@ -8,56 +9,53 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+
+	"github.com/eyebrowkang/terraform-provider-wireguard/internal/functions/publickey"
+	"github.com/eyebrowkang/terraform-provider-wireguard/internal/resources/presharedkey"
+	"github.com/eyebrowkang/terraform-provider-wireguard/internal/resources/privatekey"
 )
 
-// Ensure WireguardProvider satisfies various provider interfaces.
-var _ provider.Provider = &WireguardProvider{}
-var _ provider.ProviderWithFunctions = &WireguardProvider{}
+var _ provider.ProviderWithFunctions = (*wireguardProvider)(nil)
 
-// WireguardProvider defines the provider implementation.
-type WireguardProvider struct {
-	// version is set to the provider version on release, "dev" when the
-	// provider is built and ran locally, and "test" when running acceptance
-	// testing.
+type wireguardProvider struct {
 	version string
 }
 
-func (p *WireguardProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
+// New returns a function that creates the provider, as providerserver expects.
+func New(version string) func() provider.Provider {
+	return func() provider.Provider {
+		return &wireguardProvider{version: version}
+	}
+}
+
+func (p *wireguardProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
 	resp.TypeName = "wireguard"
 	resp.Version = p.version
 }
 
-func (p *WireguardProvider) Schema(ctx context.Context, req provider.SchemaRequest, resp *provider.SchemaResponse) {
+func (p *wireguardProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Generate WireGuard keys (private/public/preshared) for use in Terraform configurations.",
+		MarkdownDescription: "Generates WireGuard keys, the same as `wg genkey`, `wg pubkey` and `wg genpsk` make.",
 	}
 }
 
-func (p *WireguardProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
-	// No provider-level configuration currently.
+// Configure does nothing: the provider has no settings.
+func (p *wireguardProvider) Configure(context.Context, provider.ConfigureRequest, *provider.ConfigureResponse) {
 }
 
-func (p *WireguardProvider) Resources(ctx context.Context) []func() resource.Resource {
+func (p *wireguardProvider) Resources(context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
-		NewPrivateKeyResource,
-		NewPresharedKeyResource,
+		privatekey.New,
+		presharedkey.New,
 	}
 }
 
-func (p *WireguardProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
+func (p *wireguardProvider) DataSources(context.Context) []func() datasource.DataSource {
 	return nil
 }
 
-func (p *WireguardProvider) Functions(ctx context.Context) []func() function.Function {
+func (p *wireguardProvider) Functions(context.Context) []func() function.Function {
 	return []func() function.Function{
-		NewPublicKeyFunction,
-	}
-}
-
-func New(version string) func() provider.Provider {
-	return func() provider.Provider {
-		return &WireguardProvider{
-			version: version,
-		}
+		publickey.New,
 	}
 }
