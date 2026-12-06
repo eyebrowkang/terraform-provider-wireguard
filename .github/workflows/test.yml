@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # The compatibility test runs wg, and fails in CI without it.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q wireguard-tools
       - run: make test
 
   # The oldest supported Terraform (provider-defined functions) and the latest.
@@ -49,6 +51,8 @@ jobs:
         with:
           terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
+      # The compatibility test runs wg, and fails in CI without it.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q wireguard-tools
       - run: make testacc
 
   # The generated documentation must match the schema and examples.

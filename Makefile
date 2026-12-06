@@ -9,9 +9,11 @@ build:
 test:
 	go test ./...
 
-# Acceptance tests: they run Terraform, the one on the PATH.
+# Acceptance tests: they run Terraform, the one on the PATH. One package at a time: the tests
+# of the upgrade install 0.1.0 from the Registry, and Terraform's plugin cache isn't safe for
+# concurrent installs.
 testacc:
-	TF_ACC=1 go test ./...
+	TF_ACC=1 go test -p 1 ./...
 
 lint:
 	golangci-lint run

@@ -1,13 +1,10 @@
-resource "wireguard_private_key" "example" {
+resource "wireguard_private_key" "server" {
+  # Change the value to generate a new key.
   keepers = {
-    purpose = "server"
+    rotation = "2026-12"
   }
-
-  # Change this value to force a new keypair.
-  rotation = "2025-12"
 }
 
-output "wireguard_public_key" {
-  value = wireguard_private_key.example.public_key
+output "server_public_key" {
+  value = wireguard_private_key.server.public_key
 }
-

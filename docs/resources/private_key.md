@@ -3,27 +3,25 @@
 page_title: "wireguard_private_key Resource - wireguard"
 subcategory: ""
 description: |-
-  Generates a WireGuard private/public key pair.
+  A WireGuard private key and its public key, as wg genkey and wg pubkey make them. The key is generated when the resource is created and kept in the state, which has to be stored encrypted. Replacing the resource generates a new key: change keepers, use lifecycle.replace_triggered_by or terraform apply -replace.
 ---
 
 # wireguard_private_key (Resource)
 
-Generates a WireGuard private/public key pair.
+A WireGuard private key and its public key, as `wg genkey` and `wg pubkey` make them. The key is generated when the resource is created and kept in the state, which has to be stored encrypted. Replacing the resource generates a new key: change `keepers`, use `lifecycle.replace_triggered_by` or `terraform apply -replace`.
 
 ## Example Usage
 
 ```terraform
-resource "wireguard_private_key" "example" {
+resource "wireguard_private_key" "server" {
+  # Change the value to generate a new key.
   keepers = {
-    purpose = "server"
+    rotation = "2026-12"
   }
-
-  # Change this value to force a new keypair.
-  rotation = "2025-12"
 }
 
-output "wireguard_public_key" {
-  value = wireguard_private_key.example.public_key
+output "server_public_key" {
+  value = wireguard_private_key.server.public_key
 }
 ```
 
@@ -32,11 +30,21 @@ output "wireguard_public_key" {
 
 ### Optional
 
-- `keepers` (Map of String) Arbitrary map of values that, when changed, will force replacement (key regeneration).
-- `rotation` (String) Arbitrary string that, when changed, will force replacement (key rotation).
+- `keepers` (Map of String) Arbitrary strings, such as `{ rotation = "2026-12" }`: changing them generates a new private key. Only a change from one map to another replaces the key. Setting keepers where there were none, or removing them, is an update in place, so that keepers can be added to an imported key without rotating it. It can't be empty; leave it unset for none.
 
 ### Read-Only
 
-- `id` (String) Unique identifier for this keypair in Terraform state.
-- `private_key` (String, Sensitive) WireGuard private key, Base64-encoded.
-- `public_key` (String) WireGuard public key, Base64-encoded.
+- `private_key` (String, Sensitive) The private key, in Base64.
+- `public_key` (String) The public key, in Base64.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# The import ID is the private key. Read it from a file rather than writing it in the command:
+# Terraform shows the import ID in its output.
+terraform import wireguard_private_key.server "$(cat server.key)"
+```
