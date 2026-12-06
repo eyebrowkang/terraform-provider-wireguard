@@ -3,7 +3,7 @@
 Every user-visible change, by release. A release never rotates a key: a change to a
 resource's schema migrates the state, and its notes say what to change in the configuration.
 
-## v0.2.0 (unreleased)
+## v0.2.0 (2026-12-06)
 
 Upgrading keeps every key: the state of 0.1.0 is migrated. Terraform 1.8 or later.
 
